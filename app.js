@@ -74,7 +74,7 @@ const CATS = [
   { id: 'purple', c: '#8b5cf6', ico: '🟣', t: 'Cartas moradas (gremios)', s: 'Puntos que dan los gremios al final', link: ['gremios', 'Ver los 7 gremios →'] },
   { id: 'wonder', c: '#d97706', ico: '🏛️', t: 'Maravillas construidas', s: 'Suma de los puntos de tus maravillas', link: ['gremios', 'Ver las 12 maravillas →'] },
   { id: 'prog', c: '#14b8a6', ico: '📜', t: 'Fichas de Progreso', s: 'Toca una ficha: lee qué hace y asígnala a un jugador', especial: true },
-  { id: 'coin', c: '#f59e0b', ico: '🪙', t: 'Tesorería (monedas)', s: 'Cada 3 monedas = 1 punto de victoria', hint: true },
+  { id: 'coin', c: '#f59e0b', ico: '🪙', t: 'Tesorería: tus monedas', s: '<b style="color:var(--gold-l)">Escribe cuántas monedas tienes</b>, no los puntos. La app lo convierte: cada 3 monedas = 1 punto de victoria.', hint: true },
   { id: 'red', c: '#ef4444', ico: '🛡️', t: 'Poder militar', s: 'Puntos según la posición del medidor: 0, 2, 5 o 10', quick: [0, 2, 5, 10] },
 ];
 
@@ -142,7 +142,7 @@ function refrescar() {
   $('#card-p1').classList.toggle('lead', t1.total > t2.total);
   $('#card-p2').classList.toggle('lead', t2.total > t1.total);
   [1, 2].forEach(p => {
-    $('#hint-coin-p' + p).textContent = `${Math.floor(val('coin-p' + p) / 3)} PV · ${val('coin-p' + p)} 🪙`;
+    $('#hint-coin-p' + p).textContent = `${val('coin-p' + p)} 🪙 monedas = ${Math.floor(val('coin-p' + p) / 3)} PV`;
     $$(`[data-quick="red-p${p}"]`).forEach(b => b.classList.toggle('on', +b.dataset.val === val('red-p' + p)));
   });
   // fichas
@@ -235,7 +235,7 @@ function mostrarGanador(quien, razon, tabla) {
   if (tabla) {
     const a = puntos(1), b = puntos(2);
     const filas = [['🔵 Cartas azules', 'blue'], ['🟢 Cartas verdes', 'green'], ['🟡 Cartas amarillas', 'yellow'], ['🟣 Gremios', 'purple'],
-      ['🏛️ Maravillas', 'wonder'], ['📜 Fichas de Progreso', 'prog'], ['🪙 Tesorería', 'coin'], ['🛡️ Poder militar', 'red']];
+      ['🏛️ Maravillas', 'wonder'], ['📜 Fichas de Progreso', 'prog'], ['🪙 Tesorería (3 monedas = 1 PV)', 'coin'], ['🛡️ Poder militar', 'red']];
     h += `<table><thead><tr><th style="text-align:left">Categoría</th><th>${esc(nombre(1))}</th><th>${esc(nombre(2))}</th></tr></thead><tbody>` +
       filas.map(([t, k]) => `<tr><td style="text-align:left">${t}</td><td style="${a[k] > b[k] ? 'font-weight:700;color:#60a5fa' : ''}">${a[k]}</td><td style="${b[k] > a[k] ? 'font-weight:700;color:#f87171' : ''}">${b[k]}</td></tr>`).join('') +
       `<tr class="tot"><td style="text-align:left">TOTAL</td><td>${a.total}</td><td>${b.total}</td></tr></tbody></table>`;

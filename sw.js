@@ -4,7 +4,7 @@
 'use strict';
 
 /*INICIO*/
-const VERSION = 'sw7d-2a295a0f44';
+const VERSION = 'sw7d-4511528e10';
 const PRECACHE = [
   './',
   './app.css',
