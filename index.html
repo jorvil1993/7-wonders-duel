@@ -1,1138 +1,441 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>7 Wonders Duel - Anotador Digital de Puntuación</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  
-  <style>
-    :root {
-      --bg-dark: #0f1319;
-      --bg-card: rgba(23, 29, 41, 0.85);
-      --bg-card-hover: rgba(33, 41, 57, 0.95);
-      --gold-primary: #f59e0b;
-      --gold-light: #fbbf24;
-      --gold-dark: #d97706;
-      --gold-gradient: linear-gradient(135deg, #f59e0b 0%, #b45309 100%);
-      --text-main: #f3f4f6;
-      --text-muted: #9ca3af;
-      
-      --color-blue: #3b82f6;
-      --color-green: #10b981;
-      --color-yellow: #eab308;
-      --color-purple: #8b5cf6;
-      --color-wonder: #d97706;
-      --color-teal: #14b8a6;
-      --color-coin: #f59e0b;
-      --color-red: #ef4444;
-      
-      --radius-lg: 18px;
-      --radius-md: 12px;
-      --radius-sm: 8px;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    body {
-      font-family: 'Outfit', sans-serif;
-      background-color: var(--bg-dark);
-      color: var(--text-main);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding-bottom: 120px;
-      background-image: 
-        radial-gradient(circle at 50% 0%, rgba(245, 158, 11, 0.15), transparent 70%),
-        radial-gradient(circle at 100% 100%, rgba(59, 130, 246, 0.1), transparent 50%);
-      background-attachment: fixed;
-    }
-
-    .container {
-      width: 100%;
-      max-width: 600px;
-      padding: 16px;
-    }
-
-    /* HERO HEADER */
-    .hero-card {
-      position: relative;
-      border-radius: var(--radius-lg);
-      overflow: hidden;
-      margin-bottom: 20px;
-      border: 1px solid rgba(245, 158, 11, 0.3);
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
-      background: #000;
-    }
-
-    .hero-img {
-      width: 100%;
-      height: 180px;
-      object-fit: cover;
-      object-position: center 25%;
-      filter: brightness(0.65) contrast(1.1);
-      transition: transform 0.5s ease;
-    }
-
-    .hero-overlay {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(to top, rgba(15, 19, 25, 1) 0%, rgba(15, 19, 25, 0.4) 60%, transparent 100%);
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-      padding: 20px;
-      text-align: center;
-    }
-
-    .hero-title {
-      font-family: 'Cinzel', serif;
-      font-size: 26px;
-      font-weight: 800;
-      letter-spacing: 1px;
-      color: #fff;
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8), 0 0 20px rgba(245, 158, 11, 0.4);
-      margin-bottom: 4px;
-    }
-
-    .hero-subtitle {
-      font-size: 13px;
-      color: var(--gold-light);
-      text-transform: uppercase;
-      letter-spacing: 2px;
-      font-weight: 600;
-    }
-
-    /* PLAYER SETUP CARD */
-    .section-card {
-      background: var(--bg-card);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: var(--radius-lg);
-      padding: 20px;
-      margin-bottom: 20px;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
-    }
-
-    .section-header {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-
-    .section-icon {
-      font-size: 20px;
-      color: var(--gold-primary);
-    }
-
-    .section-title {
-      font-family: 'Cinzel', serif;
-      font-size: 16px;
-      font-weight: 700;
-      color: #fff;
-      letter-spacing: 0.5px;
-    }
-
-    /* PLAYER NAMES INPUTS */
-    .players-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-
-    .player-box {
-      background: rgba(0, 0, 0, 0.3);
-      border: 1.5px solid rgba(255, 255, 255, 0.1);
-      border-radius: var(--radius-md);
-      padding: 12px;
-      transition: all 0.3s ease;
-    }
-
-    .player-box.p1-focus {
-      border-color: rgba(59, 130, 246, 0.6);
-      box-shadow: 0 0 15px rgba(59, 130, 246, 0.2);
-    }
-
-    .player-box.p2-focus {
-      border-color: rgba(239, 68, 68, 0.6);
-      box-shadow: 0 0 15px rgba(239, 68, 68, 0.2);
-    }
-
-    .player-label {
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      font-weight: 700;
-      margin-bottom: 6px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .p1-label { color: #60a5fa; }
-    .p2-label { color: #f87171; }
-
-    .player-input {
-      width: 100%;
-      background: transparent;
-      border: none;
-      color: #fff;
-      font-family: 'Outfit', sans-serif;
-      font-size: 16px;
-      font-weight: 700;
-      outline: none;
-    }
-
-    .player-input::placeholder {
-      color: rgba(255, 255, 255, 0.3);
-    }
-
-    /* DIRECT VICTORY BUTTONS */
-    .victory-shortcuts {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 20px;
-    }
-
-    .btn-shortcut {
-      padding: 12px 14px;
-      border-radius: var(--radius-md);
-      border: 1px solid rgba(255,255,255,0.15);
-      background: rgba(255,255,255,0.05);
-      color: #fff;
-      font-family: 'Outfit', sans-serif;
-      font-size: 12px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .btn-shortcut:active {
-      transform: scale(0.97);
-    }
-
-    .btn-shortcut.military {
-      border-color: rgba(239, 68, 68, 0.4);
-      background: linear-gradient(135deg, rgba(239, 68, 68, 0.2), rgba(185, 28, 28, 0.3));
-    }
-
-    .btn-shortcut.science {
-      border-color: rgba(16, 185, 129, 0.4);
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(4, 120, 87, 0.3));
-    }
-
-    /* CATEGORY CARDS */
-    .category-list {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .category-item {
-      background: var(--bg-card);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: var(--radius-md);
-      padding: 14px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
-      transition: border-color 0.3s ease;
-    }
-
-    .category-item.blue { border-left: 4px solid var(--color-blue); }
-    .category-item.green { border-left: 4px solid var(--color-green); }
-    .category-item.yellow { border-left: 4px solid var(--color-yellow); }
-    .category-item.purple { border-left: 4px solid var(--color-purple); }
-    .category-item.wonder { border-left: 4px solid var(--color-wonder); }
-    .category-item.teal { border-left: 4px solid var(--color-teal); }
-    .category-item.coin { border-left: 4px solid var(--color-coin); }
-    .category-item.red { border-left: 4px solid var(--color-red); }
-
-    .category-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .category-title-group {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .category-badge {
-      width: 32px;
-      height: 32px;
-      border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 16px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
-    }
-
-    .category-title {
-      font-size: 15px;
-      font-weight: 700;
-      color: #fff;
-    }
-
-    .category-sub {
-      font-size: 11px;
-      color: var(--text-muted);
-    }
-
-    /* INPUT ROW FOR PLAYERS */
-    .inputs-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-
-    .input-control {
-      background: rgba(0, 0, 0, 0.4);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: var(--radius-sm);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 4px;
-    }
-
-    .btn-step {
-      width: 34px;
-      height: 34px;
-      border-radius: 6px;
-      border: none;
-      background: rgba(255, 255, 255, 0.08);
-      color: #fff;
-      font-size: 16px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: background 0.15s;
-    }
-
-    .btn-step:active {
-      background: rgba(245, 158, 11, 0.4);
-    }
-
-    .val-input {
-      width: 45px;
-      text-align: center;
-      background: transparent;
-      border: none;
-      color: #fff;
-      font-family: 'Outfit', sans-serif;
-      font-size: 17px;
-      font-weight: 700;
-      outline: none;
-    }
-
-    .coin-calc-hint {
-      font-size: 10px;
-      color: var(--gold-light);
-      text-align: right;
-      margin-top: 2px;
-    }
-
-    /* STICKY BOTTOM SCOREBAR */
-    .sticky-bar {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: rgba(15, 19, 25, 0.95);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border-top: 1px solid rgba(245, 158, 11, 0.3);
-      padding: 12px 16px 20px 16px;
-      z-index: 100;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      box-shadow: 0 -10px 30px rgba(0,0,0,0.8);
-    }
-
-    .scores-summary {
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .score-card {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 6px 12px;
-      border-radius: var(--radius-sm);
-      background: rgba(0, 0, 0, 0.4);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      position: relative;
-    }
-
-    .score-card.leading {
-      border-color: var(--gold-primary);
-      background: linear-gradient(135deg, rgba(245, 158, 11, 0.15), rgba(0, 0, 0, 0.4));
-    }
-
-    .score-card.leading::after {
-      content: '👑';
-      position: absolute;
-      top: -10px;
-      font-size: 14px;
-    }
-
-    .score-name {
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--text-muted);
-      max-width: 100px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .score-num {
-      font-family: 'Cinzel', serif;
-      font-size: 24px;
-      font-weight: 800;
-      color: #fff;
-      line-height: 1.1;
-    }
-
-    .vs-badge {
-      font-family: 'Cinzel', serif;
-      font-size: 12px;
-      color: var(--gold-primary);
-      font-weight: 700;
-    }
-
-    .btn-finish {
-      width: 100%;
-      padding: 14px;
-      border: none;
-      border-radius: var(--radius-md);
-      background: var(--gold-gradient);
-      color: #000;
-      font-family: 'Cinzel', serif;
-      font-size: 15px;
-      font-weight: 800;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-      cursor: pointer;
-      box-shadow: 0 4px 20px rgba(245, 158, 11, 0.4);
-      transition: all 0.2s ease;
-    }
-
-    .btn-finish:active {
-      transform: scale(0.98);
-      box-shadow: 0 2px 10px rgba(245, 158, 11, 0.6);
-    }
-
-    /* MODAL RESULTADOS */
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.85);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      z-index: 200;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.3s ease;
-    }
-
-    .modal-overlay.active {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    .modal-card {
-      background: #131924;
-      border: 1.5px solid var(--gold-primary);
-      border-radius: var(--radius-lg);
-      width: 100%;
-      max-width: 480px;
-      max-height: 90vh;
-      overflow-y: auto;
-      padding: 24px;
-      text-align: center;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9), 0 0 30px rgba(245, 158, 11, 0.3);
-      transform: translateY(20px);
-      transition: transform 0.3s ease;
-    }
-
-    .modal-overlay.active .modal-card {
-      transform: translateY(0);
-    }
-
-    .winner-crown {
-      font-size: 48px;
-      margin-bottom: 8px;
-      animation: floatCrown 2s ease-in-out infinite;
-    }
-
-    @keyframes floatCrown {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-8px); }
-    }
-
-    .winner-title {
-      font-family: 'Cinzel', serif;
-      font-size: 24px;
-      font-weight: 800;
-      color: var(--gold-light);
-      margin-bottom: 4px;
-    }
-
-    .winner-subtitle {
-      font-size: 13px;
-      color: var(--text-muted);
-      margin-bottom: 20px;
-    }
-
-    .breakdown-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-bottom: 20px;
-      font-size: 13px;
-    }
-
-    .breakdown-table th {
-      font-family: 'Cinzel', serif;
-      color: var(--gold-light);
-      padding: 8px;
-      border-bottom: 1px solid rgba(255,255,255,0.1);
-      font-size: 12px;
-    }
-
-    .breakdown-table td {
-      padding: 8px 4px;
-      border-bottom: 1px solid rgba(255,255,255,0.05);
-      color: var(--text-main);
-    }
-
-    .breakdown-table tr.total-row td {
-      font-weight: 800;
-      font-size: 16px;
-      color: var(--gold-primary);
-      border-top: 2px solid var(--gold-primary);
-      padding-top: 10px;
-    }
-
-    .modal-actions {
-      display: flex;
-      gap: 10px;
-    }
-
-    .btn-modal {
-      flex: 1;
-      padding: 12px;
-      border-radius: var(--radius-md);
-      font-weight: 700;
-      font-family: 'Outfit', sans-serif;
-      cursor: pointer;
-      border: none;
-    }
-
-    .btn-modal.secondary {
-      background: rgba(255, 255, 255, 0.1);
-      color: #fff;
-    }
-
-    .btn-modal.primary {
-      background: var(--gold-gradient);
-      color: #000;
-    }
-
-    /* CONFETTI CANVAS */
-    #confetti-canvas {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 250;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0f1319">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Anotador de puntos y reglamento oficial de 7 Wonders Duel, para usar en el celular.">
+<title>7 Wonders Duel · Anotador y Manual</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="7 Wonders">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preload" href="assets/fonts/cinzel.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/outfit.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="app.css">
 </head>
-<body>
+<body class="en-anotador">
 
-  <canvas id="confetti-canvas"></canvas>
-
-  <div class="container">
-    
-    <!-- TOP NAVIGATION TABS -->
-    <div class="top-nav-bar" style="display: flex; gap: 10px; margin-bottom: 14px;">
-      <a href="index.html" class="nav-tab active" style="flex: 1; padding: 10px; text-align: center; background: rgba(245, 158, 11, 0.2); border: 1px solid var(--gold-primary); color: var(--gold-light); border-radius: var(--radius-md); font-family: 'Cinzel', serif; font-weight: 700; font-size: 13px; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 6px;">
-        📊 Anotador
-      </a>
-      <a href="manual.html" class="nav-tab" style="flex: 1; padding: 10px; text-align: center; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.15); color: #fff; border-radius: var(--radius-md); font-family: 'Cinzel', serif; font-weight: 700; font-size: 13px; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 6px;">
-        📖 Manual de Juego
-      </a>
-    </div>
-
-    <!-- HERO COVER CARD -->
-    <div class="hero-card">
-      <img src="img/cover.jpg" alt="7 Wonders Duel Portada" class="hero-img" onerror="this.style.display='none'">
-      <div class="hero-overlay">
-        <h1 class="hero-title">7 WONDERS DUEL</h1>
-        <p class="hero-subtitle">Anotador Digital de Puntuación</p>
-        <div style="margin-top: 12px; display: flex; justify-content: center;">
-          <a href="manual.html" style="display: inline-flex; align-items: center; gap: 8px; padding: 8px 18px; background: var(--gold-gradient); color: #000; font-family: 'Cinzel', serif; font-weight: 800; font-size: 13px; border-radius: 20px; text-decoration: none; box-shadow: 0 4px 15px rgba(245, 158, 11, 0.5); transition: transform 0.2s ease;">
-            📖 VER MANUAL CON ÍNDICE
-          </a>
-        </div>
-      </div>
-    </div>
-
-    <!-- PLAYERS SETUP -->
-    <div class="section-card">
-      <div class="section-header">
-        <span class="section-icon">⚔️</span>
-        <h2 class="section-title">Nombre de los Jugadores</h2>
-      </div>
-      <div class="players-grid">
-        <div class="player-box p1-focus" id="box-p1">
-          <div class="player-label p1-label">
-            <span>🛡️</span> Jugador 1
-          </div>
-          <input type="text" id="name-p1" class="player-input" value="Jugador A" placeholder="Nombre P1">
-        </div>
-        <div class="player-box p2-focus" id="box-p2">
-          <div class="player-label p2-label">
-            <span>🏛️</span> Jugador 2
-          </div>
-          <input type="text" id="name-p2" class="player-input" value="Jugador B" placeholder="Nombre P2">
-        </div>
-      </div>
-    </div>
-
-    <!-- SHORTCUT VICTORY BUTTONS -->
-    <div class="victory-shortcuts">
-      <button class="btn-shortcut military" onclick="triggerDirectVictory('militar')">
-        <span>⚔️</span> Victoria Militar
-      </button>
-      <button class="btn-shortcut science" onclick="triggerDirectVictory('cientifica')">
-        <span>🧪</span> Victoria Científica
-      </button>
-    </div>
-
-    <!-- CATEGORIES SCORING -->
-    <div class="category-list">
-
-      <!-- 1. CIVILES -->
-      <div class="category-item blue">
-        <div class="category-header">
-          <div class="category-title-group">
-            <div class="category-badge" style="background: rgba(59,130,246,0.2); color:#60a5fa;">🔵</div>
-            <div>
-              <div class="category-title">Cartas Azules (Civiles)</div>
-              <div class="category-sub">Puntos de victoria impresos en cartas azules</div>
-            </div>
-          </div>
-        </div>
-        <div class="inputs-row">
-          <div class="input-control">
-            <button class="btn-step" onclick="stepVal('blue-p1', -1)">-</button>
-            <input type="number" id="blue-p1" class="val-input" value="0" min="0" oninput="calculateScores()">
-            <button class="btn-step" onclick="stepVal('blue-p1', 1)">+</button>
-          </div>
-          <div class="input-control">
-            <button class="btn-step" onclick="stepVal('blue-p2', -1)">-</button>
-            <input type="number" id="blue-p2" class="val-input" value="0" min="0" oninput="calculateScores()">
-            <button class="btn-step" onclick="stepVal('blue-p2', 1)">+</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- 2. CIENCIA -->
-      <div class="category-item green">
-        <div class="category-header">
-          <div class="category-title-group">
-            <div class="category-badge" style="background: rgba(16,185,129,0.2); color:#34d399;">🟢</div>
-            <div>
-              <div class="category-title">Cartas Verdes (Ciencia)</div>
-              <div class="category-sub">Puntos impresos en estructuras científicas</div>
-            </div>
-          </div>
-        </div>
-        <div class="inputs-row">
-          <div class="input-control">
-            <button class="btn-step" onclick="stepVal('green-p1', -1)">-</button>
-            <input type="number" id="green-p1" class="val-input" value="0" min="0" oninput="calculateScores()">
-            <button class="btn-step" onclick="stepVal('green-p1', 1)">+</button>
-          </div>
-          <div class="input-control">
-            <button class="btn-step" onclick="stepVal('green-p2', -1)">-</button>
-            <input type="number" id="green-p2" class="val-input" value="0" min="0" oninput="calculateScores()">
-            <button class="btn-step" onclick="stepVal('green-p2', 1)">+</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- 3. COMERCIO -->
-      <div class="category-item yellow">
-        <div class="category-header">
-          <div class="category-title-group">
-            <div class="category-badge" style="background: rgba(234,179,8,0.2); color:#facc15;">🟡</div>
-            <div>
-              <div class="category-title">Cartas Amarillas (Comercio)</div>
-              <div class="category-sub">Puntos de estructuras comerciales</div>
-            </div>
-          </div>
-        </div>
-        <div class="inputs-row">
-          <div class="input-control">
-            <button class="btn-step" onclick="stepVal('yellow-p1', -1)">-</button>
-            <input type="number" id="yellow-p1" class="val-input" value="0" min="0" oninput="calculateScores()">
-            <button class="btn-step" onclick="stepVal('yellow-p1', 1)">+</button>
-          </div>
-          <div class="input-control">
-            <button class="btn-step" onclick="stepVal('yellow-p2', -1)">-</button>
-            <input type="number" id="yellow-p2" class="val-input" value="0" min="0" oninput="calculateScores()">
-            <button class="btn-step" onclick="stepVal('yellow-p2', 1)">+</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- 4. GREMIOS -->
-      <div class="category-item purple">
-        <div class="category-header">
-          <div class="category-title-group">
-            <div class="category-badge" style="background: rgba(139,92,246,0.2); color:#a78bfa;">🟣</div>
-            <div>
-              <div class="category-title">Cartas Moradas (Gremios)</div>
-              <div class="category-sub">Puntos otorgados por los gremios de la Edad III</div>
-            </div>
-          </div>
-        </div>
-        <div class="inputs-row">
-          <div class="input-control">
-            <button class="btn-step" onclick="stepVal('purple-p1', -1)">-</button>
-            <input type="number" id="purple-p1" class="val-input" value="0" min="0" oninput="calculateScores()">
-            <button class="btn-step" onclick="stepVal('purple-p1', 1)">+</button>
-          </div>
-          <div class="input-control">
-            <button class="btn-step" onclick="stepVal('purple-p2', -1)">-</button>
-            <input type="number" id="purple-p2" class="val-input" value="0" min="0" oninput="calculateScores()">
-            <button class="btn-step" onclick="stepVal('purple-p2', 1)">+</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- 5. MARAVILLAS -->
-      <div class="category-item wonder">
-        <div class="category-header">
-          <div class="category-title-group">
-            <div class="category-badge" style="background: rgba(217,119,6,0.2); color:#fbbf24;">🏛️</div>
-            <div>
-              <div class="category-title">Maravillas Construidas</div>
-              <div class="category-sub">Suma de puntos de tus maravillas completadas</div>
-            </div>
-          </div>
-        </div>
-        <div class="inputs-row">
-          <div class="input-control">
-            <button class="btn-step" onclick="stepVal('wonder-p1', -1)">-</button>
-            <input type="number" id="wonder-p1" class="val-input" value="0" min="0" oninput="calculateScores()">
-            <button class="btn-step" onclick="stepVal('wonder-p1', 1)">+</button>
-          </div>
-          <div class="input-control">
-            <button class="btn-step" onclick="stepVal('wonder-p2', -1)">-</button>
-            <input type="number" id="wonder-p2" class="val-input" value="0" min="0" oninput="calculateScores()">
-            <button class="btn-step" onclick="stepVal('wonder-p2', 1)">+</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- 6. PROGRESO -->
-      <div class="category-item teal">
-        <div class="category-header">
-          <div class="category-title-group">
-            <div class="category-badge" style="background: rgba(20,184,166,0.2); color:#2dd4bf;">📜</div>
-            <div>
-              <div class="category-title">Fichas de Progreso</div>
-              <div class="category-sub">Puntos de fichas verdes (Ej: Agricultura = 6 PV)</div>
-            </div>
-          </div>
-        </div>
-        <div class="inputs-row">
-          <div class="input-control">
-            <button class="btn-step" onclick="stepVal('teal-p1', -1)">-</button>
-            <input type="number" id="teal-p1" class="val-input" value="0" min="0" oninput="calculateScores()">
-            <button class="btn-step" onclick="stepVal('teal-p1', 1)">+</button>
-          </div>
-          <div class="input-control">
-            <button class="btn-step" onclick="stepVal('teal-p2', -1)">-</button>
-            <input type="number" id="teal-p2" class="val-input" value="0" min="0" oninput="calculateScores()">
-            <button class="btn-step" onclick="stepVal('teal-p2', 1)">+</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- 7. TESORERÍA (MONEDAS) -->
-      <div class="category-item coin">
-        <div class="category-header">
-          <div class="category-title-group">
-            <div class="category-badge" style="background: rgba(245,158,11,0.2); color:#fcd34d;">🪙</div>
-            <div>
-              <div class="category-title">Tesorería (Monedas)</div>
-              <div class="category-sub">Introduce el total de monedas (3 monedas = 1 PV)</div>
-            </div>
-          </div>
-        </div>
-        <div class="inputs-row">
-          <div>
-            <div class="input-control">
-              <button class="btn-step" onclick="stepVal('coin-p1', -1)">-</button>
-              <input type="number" id="coin-p1" class="val-input" value="0" min="0" oninput="calculateScores()">
-              <button class="btn-step" onclick="stepVal('coin-p1', 1)">+</button>
-            </div>
-            <div class="coin-calc-hint" id="coin-pv-p1">0 PV</div>
-          </div>
-          <div>
-            <div class="input-control">
-              <button class="btn-step" onclick="stepVal('coin-p2', -1)">-</button>
-              <input type="number" id="coin-p2" class="val-input" value="0" min="0" oninput="calculateScores()">
-              <button class="btn-step" onclick="stepVal('coin-p2', 1)">+</button>
-            </div>
-            <div class="coin-calc-hint" id="coin-pv-p2">0 PV</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- 8. MILITAR -->
-      <div class="category-item red">
-        <div class="category-header">
-          <div class="category-title-group">
-            <div class="category-badge" style="background: rgba(239,68,68,0.2); color:#f87171;">🛡️</div>
-            <div>
-              <div class="category-title">Fuerza Militar (Escudos)</div>
-              <div class="category-sub">Puntos de posición final en el medidor (0, 2, 5 o 10)</div>
-            </div>
-          </div>
-        </div>
-        <div class="inputs-row">
-          <div class="input-control">
-            <button class="btn-step" onclick="stepVal('red-p1', -1)">-</button>
-            <input type="number" id="red-p1" class="val-input" value="0" min="0" oninput="calculateScores()">
-            <button class="btn-step" onclick="stepVal('red-p1', 1)">+</button>
-          </div>
-          <div class="input-control">
-            <button class="btn-step" onclick="stepVal('red-p2', -1)">-</button>
-            <input type="number" id="red-p2" class="val-input" value="0" min="0" oninput="calculateScores()">
-            <button class="btn-step" onclick="stepVal('red-p2', 1)">+</button>
-          </div>
-        </div>
-      </div>
-
-    </div>
-
+<header class="appbar">
+  <img class="appbar-logo" src="icons/favicon-48.png" alt="" width="34" height="34">
+  <div class="appbar-titles">
+    <h1>7 Wonders Duel</h1>
+    <p id="appbar-sub">Anotador de puntos</p>
   </div>
+  <button class="btn-install" id="btn-install" type="button">Instalar</button>
+</header>
 
-  <!-- STICKY BOTTOM SCOREBOARD -->
-  <div class="sticky-bar">
-    <div class="scores-summary">
-      <div class="score-card" id="card-p1">
-        <span class="score-name" id="disp-p1-name">Jugador A</span>
-        <span class="score-num" id="disp-p1-score">0</span>
-      </div>
-      <div class="vs-badge">VS</div>
-      <div class="score-card" id="card-p2">
-        <span class="score-name" id="disp-p2-name">Jugador B</span>
-        <span class="score-num" id="disp-p2-score">0</span>
-      </div>
-    </div>
-    <button class="btn-finish" onclick="finishGame()">🏆 Declarar Ganador</button>
-  </div>
+<main id="app">
 
-  <!-- RESULT MODAL -->
-  <div class="modal-overlay" id="result-modal">
-    <div class="modal-card">
-      <div class="winner-crown">👑</div>
-      <h2 class="winner-title" id="winner-name-text">¡VICTORIA!</h2>
-      <p class="winner-subtitle" id="winner-reason-text">Ha ganado la partida de 7 Wonders Duel</p>
-
-      <table class="breakdown-table">
-        <thead>
-          <tr>
-            <th style="text-align:left;">Categoría</th>
-            <th id="th-p1">P1</th>
-            <th id="th-p2">P2</th>
-          </tr>
-        </thead>
-        <tbody id="breakdown-body">
-          <!-- Filled dynamically -->
-        </tbody>
-      </table>
-
-      <div class="modal-actions">
-        <button class="btn-modal secondary" onclick="closeModal()">Seguir Editando</button>
-        <button class="btn-modal primary" onclick="resetGame()">Nueva Partida</button>
+  <!-- ═════════ ANOTADOR ═════════ -->
+  <section class="view activa con-score" id="v-anotador" data-title="Anotador de puntos">
+    <div class="hero">
+      <img src="img/cover.jpg" alt="7 Wonders Duel" width="1123" height="1123" onerror="this.parentNode.style.display='none'">
+      <div class="hero-over">
+        <span style="font-size:11px;color:var(--gold-l);letter-spacing:1.4px;text-transform:uppercase;font-weight:600">Anotador de puntos</span>
+        <button class="btn-gold-s" type="button" data-ir="manual">📖 Manual</button>
       </div>
     </div>
+
+    <div class="card">
+      <div class="sec-head">
+        <h3>⚔️ Jugadores</h3>
+        <button class="btn-mini" type="button" id="btn-nueva">↺ Nueva partida</button>
+      </div>
+      <div class="players">
+        <div class="player-box p1"><label for="name-p1">Jugador 1</label><input type="text" id="name-p1" maxlength="18" placeholder="Nombre" autocomplete="off"></div>
+        <div class="player-box p2"><label for="name-p2">Jugador 2</label><input type="text" id="name-p2" maxlength="18" placeholder="Nombre" autocomplete="off"></div>
+      </div>
+    </div>
+
+    <div class="victorias">
+      <button class="btn-vic mil" type="button" id="btn-vic-mil">⚔️ Victoria militar</button>
+      <button class="btn-vic cie" type="button" id="btn-vic-cie">🧪 Victoria científica</button>
+    </div>
+
+    <div class="cats" id="cats"></div>
+  </section>
+
+  <!-- ═════════ SÍMBOLOS ═════════ -->
+  <section class="view" id="v-simbolos" data-title="Fichas y símbolos">
+    <div class="chips" data-chips="simbolos">
+      <button class="chip activa" type="button" data-pane="fichas">Fichas</button>
+      <button class="chip" type="button" data-pane="cartas">Cartas de Era</button>
+      <button class="chip" type="button" data-pane="ciencia">Ciencia y militar</button>
+    </div>
+    <div class="pane activa" id="pane-simbolos-fichas">
+      <h2 class="titulo">Fichas de Progreso</h2>
+      <p class="lead">Las 10 fichas del juego. En cada partida se colocan 5 al azar en el tablero; las consigues al reunir una pareja de símbolos científicos iguales.</p>
+      <div class="grid-cards" id="lista-fichas"></div>
+    </div>
+    <div class="pane" id="pane-simbolos-cartas">
+      <h2 class="titulo">Cartas de Edad I, II y III</h2>
+      <p class="lead">Qué significa cada símbolo que aparece en las cartas (reglamento, página 15).</p>
+      <div id="lista-iconos"></div>
+    </div>
+    <div class="pane" id="pane-simbolos-ciencia">
+      <div class="card">
+        <h2 class="titulo">Símbolos científicos</h2>
+        <p class="lead" style="margin-bottom:6px">Hay 7 símbolos científicos distintos en el juego: 6 en las cartas verdes y 1 en la ficha Derecho.</p>
+        <div class="simbolos7" id="simb7"></div>
+        <div class="regla"><h4>Pareja de símbolos iguales</h4><p>Cada vez que consigues una pareja de símbolos iguales, puedes escoger inmediatamente una ficha de Progreso del tablero. Esta ficha permanecerá en tu ciudad hasta el final de la partida.</p></div>
+        <div class="regla"><h4>Supremacía científica</h4><p>Si consigues reunir <b>6 símbolos científicos diferentes</b> ganas inmediatamente la partida.</p></div>
+        <p class="acl">Los símbolos científicos aparecen en las Estructuras científicas (<b class="c-verde">cartas verdes</b>) y en una ficha de Progreso (Derecho).</p>
+      </div>
+      <div class="card">
+        <h2 class="titulo">Fichas Militares</h2>
+        <div class="milis" id="milis"></div>
+        <div class="regla"><h4>Saquea 2 o 5 monedas</h4><p>Tu oponente pierde 2 o 5 monedas en función de la ficha. Se devuelven al banco. Después se devuelve la ficha a la caja. Si tu oponente no tiene suficientes monedas, pierde todas las que tenga.</p></div>
+        <div class="regla"><h4>El ejército</h4><p>Cada escudo que aparece en las Estructuras militares (<b class="c-rojo">cartas rojas</b>) o en las Maravillas permite a su propietario mover el medidor de Conflicto una casilla hacia la capital enemiga. Cuando el medidor entra en una zona (delimitadas por líneas discontinuas), el jugador activo aplica el efecto de la ficha correspondiente y la devuelve a la caja.</p></div>
+        <div class="regla"><h4>Supremacía militar</h4><p>Si el medidor de Conflicto entra en la casilla capital de tu oponente, ganas inmediatamente.</p></div>
+        <div class="regla"><h4>Puntos militares al final</h4><p>Si nadie gana por supremacía, tus puntos de victoria militares son 0, 2, 5 o 10 en función de la posición del medidor de Conflicto.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════ GREMIOS Y MARAVILLAS ═════════ -->
+  <section class="view" id="v-gremios" data-title="Gremios y maravillas">
+    <div class="chips" data-chips="gremios">
+      <button class="chip activa" type="button" data-pane="gremios">Gremios (7)</button>
+      <button class="chip" type="button" data-pane="maravillas">Maravillas (12)</button>
+    </div>
+    <div class="pane activa" id="pane-gremios-gremios">
+      <h2 class="titulo">Cartas de Gremio</h2>
+      <p class="lead">Cartas moradas, solo en la Era III. En cada partida entran 3 Gremios al azar en el mazo de la Era III.</p>
+      <div class="grid-cards" id="lista-gremios"></div>
+      <div class="acl" style="margin-top:12px"><b>Aclaraciones</b><ul id="gremios-acl"></ul></div>
+    </div>
+    <div class="pane" id="pane-gremios-maravillas">
+      <h2 class="titulo">Maravillas</h2>
+      <p class="lead">Las 12 Maravillas. En la partida solo pueden construirse 7 entre los dos jugadores; cuando se construye la 7.ª, la que queda se devuelve a la caja.</p>
+      <div class="grid-cards" id="lista-maravillas"></div>
+    </div>
+  </section>
+
+  <!-- ═════════ ERAS ═════════ -->
+  <section class="view" id="v-eras" data-title="Colocación de las cartas">
+    <h2 class="titulo">Colocación de las cartas</h2>
+    <p class="lead">Al principio de cada Era baraja el mazo y coloca las 20 cartas como en la figura. Ten cuidado: algunas van boca arriba y otras boca abajo.</p>
+    <div class="era-btns" id="era-btns"></div>
+    <div class="card" id="era-card">
+      <div class="era-info" id="era-info"></div>
+      <div class="era-diagrama" id="era-diag"></div>
+      <div class="era-prog"><span id="era-cnt">0 de 20 colocadas</span><div class="bar"><i id="era-bar"></i></div><button class="btn-mini" type="button" id="era-reset">Reiniciar</button></div>
+      <p style="font-size:12px;color:var(--muted)">Los números indican el orden: empieza por la flecha y coloca de izquierda a derecha, fila por fila. Toca una carta para marcarla como colocada.</p>
+    </div>
+    <div class="card">
+      <div class="sec-head"><h3 id="era-prep-t">Preparar la Era</h3></div>
+      <ol class="lista-pasos" id="era-prep"></ol>
+    </div>
+    <div class="card">
+      <div class="sec-head"><h3>Tu turno</h3></div>
+      <p style="font-size:13.5px">Escoge una carta <b>accesible</b> (que no esté cubierta, ni siquiera parcialmente, por otras) y juégala de una de estas tres formas. Después, da la vuelta a las cartas que hayan quedado accesibles.</p>
+      <div class="turno-3">
+        <div><b>1. Construir la Estructura:</b> paga su coste y colócala delante de ti.</div>
+        <div><b>2. Descartar para conseguir monedas:</b> coges del banco 2 monedas + 1 por cada carta amarilla de tu ciudad. La carta se deja boca abajo junto al tablero.</div>
+        <div><b>3. Construir una Maravilla:</b> pagas el coste de la Maravilla (no el de la carta) y pones la carta de Era boca abajo debajo de ella.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════ MANUAL ═════════ -->
+  <section class="view" id="v-manual" data-title="Reglamento oficial">
+    <div class="buscar">
+      <input type="search" id="buscar" placeholder="Buscar en el reglamento…" autocomplete="off" enterkeyhint="search" aria-label="Buscar en el reglamento">
+      <div class="nres" id="nres"></div>
+    </div>
+    <div class="toc" id="toc"></div>
+
+    <details class="sec" id="m-intro" data-t="Introducción y objetivo">
+      <summary><span class="num">1</span>Introducción y objetivo</summary>
+      <div class="sec-body">
+        <p><i>«Tu estado de ánimo es tu destino.»</i> — Herodotus</p>
+        <p>7 Wonders Duel es un juego para 2 jugadores ambientado en el mundo del exitoso juego 7 Wonders. Aunque utiliza algunas de las mecánicas de su hermano mayor, ofrece un nuevo desafío diseñado específicamente para jugar 2 jugadores.</p>
+        <h4>Contenidos</h4>
+        <ul>
+          <li>1 tablero</li><li>23 cartas Era I</li><li>23 cartas Era II</li><li>20 cartas Era III</li>
+          <li>7 cartas de Gremio</li><li>12 cartas de Maravilla</li><li>4 fichas Militares</li><li>10 fichas de Progreso</li>
+          <li>1 medidor de Conflicto</li><li>31 monedas (14 de valor 1, 10 de valor 3 y 7 de valor 6)</li>
+          <li>1 reglamento, 1 cuadernillo de puntuación y 1 hoja resumen</li>
+        </ul>
+        <h4>Desarrollo y objetivo de la partida</h4>
+        <p>Cada jugador es el líder de una civilización que construirá Estructuras y erigirá Maravillas. Las Estructuras y las Maravillas construidas por cada jugador componen su «ciudad».</p>
+        <p>Una partida dura 3 Eras. Cada Era utiliza uno de los tres mazos de cartas (primero Era I, después Era II y por último Era III). Cada carta de Era representa una Estructura.</p>
+        <p>Las 3 Eras se juegan de forma similar: en cada una los jugadores tendrán la oportunidad de jugar aproximadamente 10 cartas cada uno para conseguir monedas, reforzar sus ejércitos, realizar descubrimientos científicos y desarrollar su ciudad.</p>
+        <p>Existen <b>3 formas de ganar</b>: supremacía militar, supremacía científica y victoria civil. Tanto la supremacía militar como la científica pueden darse en cualquier momento, y hacen que la partida termine inmediatamente. Si al final de la tercera Era nadie ha conseguido ganar, los jugadores suman sus puntos de victoria y aquel que tenga más será el ganador.</p>
+      </div>
+    </details>
+
+    <details class="sec" id="m-elementos" data-t="Elementos de la partida">
+      <summary><span class="num">2</span>Elementos de la partida</summary>
+      <div class="sec-body">
+        <h4>Carta de Maravilla</h4>
+        <p>Cada carta grande representa una Maravilla de la Era de la Antigüedad. Cada Maravilla tiene un nombre, un coste de construcción y un efecto.</p>
+        <figure class="fig"><img class="zoom" src="assets/fig/p04-maravilla.webp" alt="Carta de Maravilla: nombre, coste y efecto" width="728" height="340" loading="lazy"></figure>
+        <h4>Fichas Militares</h4>
+        <p>Representan los beneficios que consigue una ciudad cuando es superior militarmente a su oponente.</p>
+        <h4>Fichas de Progreso</h4>
+        <p>Indican los beneficios que puedes obtener si consigues parejas de símbolos científicos idénticos.</p>
+        <h4>Medidor de Conflicto</h4>
+        <p>Señala en el tablero la ventaja militar que tiene una ciudad sobre otra.</p>
+        <h4>Tablero</h4>
+        <p>Representa la rivalidad militar entre las dos ciudades. Se divide en zonas (9) y casillas (19). Las casillas de los extremos representan las capitales de los jugadores. En el tablero se colocan también las fichas Militares y las fichas de Progreso disponibles durante la partida.</p>
+        <figure class="fig"><img class="zoom" src="assets/fig/p04-tablero.webp" alt="El tablero: zonas, casillas, fichas Militares y de Progreso" width="838" height="422" loading="lazy"></figure>
+        <h4>Monedas</h4>
+        <p>Te permiten construir determinadas Estructuras y comprar recursos mediante el comercio. El tesoro, las monedas acumuladas, proporciona puntos de victoria al final de la partida.</p>
+      </div>
+    </details>
+
+    <details class="sec" id="m-cartas" data-t="Cartas de Gremio y de Era">
+      <summary><span class="num">3</span>Cartas de Gremio y de Era</summary>
+      <div class="sec-body">
+        <p>Todas las cartas de Era y de Gremio representan Estructuras. Tienen nombre, efecto y coste de construcción.</p>
+        <figure class="fig"><img class="zoom" src="assets/fig/p05-carta.webp" alt="Carta de Era: efecto, coste y nombre" width="364" height="354" loading="lazy" style="max-width:240px"></figure>
+        <p>Hay 7 tipos de Estructuras, que se identifican por el color de su borde:</p>
+        <ul>
+          <li><b class="c-marron">Materias primas (marrones):</b> producen recursos.</li>
+          <li><b class="c-gris">Productos manufacturados (grises):</b> producen recursos.</li>
+          <li><b class="c-azul">Estructuras civiles (azules):</b> proporcionan puntos de victoria.</li>
+          <li><b class="c-verde">Estructuras científicas (verdes):</b> proporcionan puntos de victoria y otorgan un símbolo científico.</li>
+          <li><b class="c-amarillo">Estructuras comerciales (amarillas):</b> proporcionan monedas, producen recursos, cambian las reglas de comercio y a veces proporcionan puntos de victoria.</li>
+          <li><b class="c-rojo">Estructuras militares (rojas):</b> aumentan tu potencia militar.</li>
+          <li><b style="color:#a78bfa">Gremios (moradas):</b> te permiten ganar puntos siguiendo unos criterios específicos.</li>
+        </ul>
+        <p class="nota">En el mazo de Era III no hay materias primas (marrones) ni productos manufacturados (grises), pero en él se encuentran las cartas de Gremio (moradas).</p>
+        <h4>Coste de las cartas</h4>
+        <p>La zona situada debajo de la franja de color de la carta de Era indica el coste de construcción. Si esta zona está vacía, la Estructura es gratuita y no se necesitan recursos para construirla.</p>
+        <p class="ejemplo">Ejemplo: Lumber Yard es gratuito, Stone Pit cuesta 1 moneda, para construir Baths se necesita 1 Piedra y para construir Arena se necesitan 1 Arcilla, 1 Piedra y 1 Madera.</p>
+        <figure class="fig"><img class="zoom" src="assets/fig/p05-costes.webp" alt="Costes: Lumber Yard, Stone Pit, Baths y Arena" width="817" height="306" loading="lazy"></figure>
+        <p>A partir de la Era II, algunas Estructuras tienen tanto un coste de construcción como un símbolo de Estructura: si el jugador ha construido anteriormente la Estructura que indica el símbolo, puede construir esta Estructura gratis.</p>
+        <p class="ejemplo">Ejemplo: para construir Horse Breeders se necesita 1 Arcilla y 1 Madera O haber construido anteriormente Stables.</p>
+        <figure class="fig"><img class="zoom" src="assets/fig/p05-cadena.webp" alt="Horse Breeders: coste y símbolo de cadena" width="212" height="310" loading="lazy" style="max-width:150px"></figure>
+      </div>
+    </details>
+
+    <details class="sec" id="m-prep" data-t="Preparación de la partida">
+      <summary><span class="num">4</span>Preparación</summary>
+      <div class="sec-body">
+        <ol>
+          <li>Coloca el tablero en la mesa, entre los dos jugadores, a un lado de la zona de juego.</li>
+          <li>Coloca el medidor de Conflicto en la casilla neutral del centro del tablero.</li>
+          <li>Coloca las 4 fichas Militares boca arriba en las casillas apropiadas.</li>
+          <li>Mezcla las fichas de Progreso y coloca 5 escogidas al azar, boca arriba, en el tablero. Devuelve el resto a la caja.</li>
+          <li>Cada jugador coge 7 monedas del banco.</li>
+        </ol>
+        <figure class="fig"><img class="zoom" src="assets/fig/p06-preparacion.webp" alt="Preparación del tablero (pasos 1 a 5)" width="1442" height="531" loading="lazy"></figure>
+        <h4>Fase de selección de Maravillas</h4>
+        <ul>
+          <li>Escoge un jugador inicial.</li>
+          <li>Baraja las 12 cartas de Maravilla.</li>
+          <li>Coloca 4 Maravillas escogidas al azar, boca arriba, entre ambos.</li>
+          <li>El jugador inicial escoge 1 Maravilla.</li>
+          <li>El segundo jugador escoge 2 Maravillas.</li>
+          <li>El jugador inicial coge la Maravilla restante.</li>
+          <li>Coloca 4 Maravillas más y repite el proceso. Esta vez el segundo jugador escogerá primero.</li>
+        </ul>
+        <p>Cuando se complete este paso cada jugador tendrá 4 Maravillas para la partida. Las coloca formando una columna en su zona de juego, a la izquierda.</p>
+        <h4>Primera partida</h4>
+        <p>Si es vuestra primera partida, no realicéis la «fase de selección de Maravillas». Coged directamente estas cartas:</p>
+        <div class="fig-fila">
+          <figure class="fig"><img class="zoom" src="assets/fig/p06-jugador1.webp" alt="Maravillas del jugador 1" width="830" height="330" loading="lazy"><figcaption><b>Jugador 1:</b> The Pyramids, The Great Lighthouse, The Temple of Artemis y The Statue of Zeus.</figcaption></figure>
+          <figure class="fig"><img class="zoom" src="assets/fig/p06-jugador2.webp" alt="Maravillas del jugador 2" width="827" height="330" loading="lazy"><figcaption><b>Jugador 2:</b> Circus Maximus, Piraeus, The Appian Way y The Colossus.</figcaption></figure>
+        </div>
+        <h4>Un mazo por Era</h4>
+        <p>Devuelve a la caja tres cartas de Era de cada mazo de Era, sin mirarlas. Después roba 3 cartas de Gremio al azar y barájalas, sin mirar las cartas, en el mazo de Era III. Devuelve el resto de cartas a la caja.</p>
+      </div>
+    </details>
+
+    <details class="sec" id="m-construir" data-t="Construir en 7 Wonders Duel: coste, producción y comercio">
+      <summary><span class="num">5</span>Construir y comerciar</summary>
+      <div class="sec-body">
+        <p>Durante la partida construiréis Estructuras y Maravillas. La mayoría de las Estructuras tienen un coste de recursos. Algunas son gratuitas y otras cuestan monedas. Por último, algunas cuestan recursos pero también tienen una condición para construirlas gratis. Todas las Maravillas cuestan recursos.</p>
+        <h4>Construcción gratuita</h4>
+        <p>Algunas cartas no tienen coste y pueden ponerse en juego gratuitamente.</p>
+        <h4>Coste de recursos</h4>
+        <p>Algunas cartas tienen un coste de recursos. Para construirlas debes producir los recursos correspondientes Y / O comprarlos al banco siguiendo las reglas de comercio.</p>
+        <h4>Producción</h4>
+        <p>Los recursos de una ciudad los producen sus <b class="c-marron">cartas marrones</b>, sus <b class="c-gris">cartas grises</b>, algunas <b class="c-amarillo">cartas amarillas</b> y algunas Maravillas.</p>
+        <p>Puedes construir una Estructura si tienes en tu ciudad todos los recursos que indica la Estructura.</p>
+        <p class="ejemplo">Ejemplo: Antoine puede construir Baths (1 Piedra) o Garrison (1 Arcilla) ya que su ciudad produce los recursos necesarios. Sin embargo, no podrá construir Apothecary (1 Cristal) sin comerciar.</p>
+        <figure class="fig"><img class="zoom" src="assets/fig/p08-cartas.webp" alt="Baths, Garrison y Apothecary" width="817" height="348" loading="lazy"></figure>
+        <p class="imp">Importante: los recursos no se agotan durante la construcción. Pueden usarse cada turno durante toda la partida. Salvo ocasiones especiales, la producción de una ciudad no disminuye nunca.</p>
+        <h4>Comercio</h4>
+        <p>A menudo querrás construir una Estructura pero no tendrás los recursos necesarios. En ese caso, siempre puedes comprar los recursos que te faltan al banco. El precio de cada recurso que te falta variará a lo largo de la partida. Se calcula así:</p>
+        <div class="formula">COSTE = 2 + número de símbolos del mismo recurso producidos por las cartas marrones y grises de la ciudad enemiga.</div>
+        <div class="nota"><b>Aclaraciones:</b>
+          <ul>
+            <li>El precio se calcula de acuerdo con los recursos presentes en la ciudad enemiga, pero se paga al banco.</li>
+            <li>Puedes comprar al banco todos los recursos que quieras en tu turno, sin límite.</li>
+            <li>Los recursos producidos por las cartas amarillas y las Maravillas no cuentan para calcular el precio.</li>
+            <li>Algunas Estructuras comerciales (cartas amarillas) cambian las reglas de comercio y fijan el precio de algunos recursos en 1 moneda.</li>
+          </ul>
+        </div>
+        <p class="ejemplo">Ejemplo: Bruno produce 2 Piedras con su Shelf Quarry. Si Antoine quiere comprar Piedras, deberá pagar 4 monedas por cada una. Si Bruno necesita una tercera Piedra, deberá pagar 2 monedas, ya que Antoine no produce ninguna con sus cartas marrones.</p>
+        <p class="ejemplo">Bruno quiere construir Fortifications (2 Piedras, 1 Arcilla y 1 Papiro). Produce 2 Piedras, así que debe comprar la Arcilla y el Papiro. Antoine produce 1 Arcilla pero no Papiro: Bruno paga 5 monedas al banco (3 por la Arcilla y 2 por el Papiro).</p>
+        <figure class="fig"><img class="zoom" src="assets/fig/p09-ejemplo1.webp" alt="Ejemplo de comercio: Fortifications" width="531" height="409" loading="lazy" style="max-width:340px"></figure>
+        <p class="ejemplo">Antoine quiere construir Aqueduct (3 Piedras). Como no produce ninguna, deberá pagar 12 monedas al banco ya que Bruno produce 2 Piedras con sus cartas marrones: cada Piedra cuesta 4 monedas (2 + 2) y Antoine necesita 3.</p>
+        <figure class="fig"><img class="zoom" src="assets/fig/p09-ejemplo2.webp" alt="Ejemplo de comercio: Aqueduct" width="531" height="408" loading="lazy" style="max-width:340px"></figure>
+        <h4>Coste de monedas</h4>
+        <p>Algunas cartas tienen coste de monedas, que debe pagarse al banco cuando se construye la Estructura. Ejemplo: construir Scriptorium cuesta 2 monedas, construir Stone Pit cuesta 1 moneda.</p>
+        <figure class="fig"><img class="zoom" src="assets/fig/p09-costemonedas.webp" alt="Scriptorium y Stone Pit" width="351" height="117" loading="lazy" style="max-width:250px"></figure>
+        <h4>Coste de monedas y recursos</h4>
+        <p>Algunas cartas tienen un coste de monedas y recursos. Debes pagar las monedas al banco y producir los recursos, o conseguirlos mediante el comercio.</p>
+        <p class="ejemplo">Ejemplo: Bruno quiere construir Caravansery (2 monedas, 1 Cristal y 1 Papiro). Paga 7 monedas en total: las 2 del coste de la carta, 3 por el Cristal (Antoine produce 1) y 2 por el Papiro (que Antoine no produce).</p>
+        <figure class="fig"><img class="zoom" src="assets/fig/p09-ejemplo3.webp" alt="Ejemplo de comercio: Caravansery" width="534" height="290" loading="lazy" style="max-width:380px"></figure>
+        <h4>Construcción gratuita condicionada (en cadena)</h4>
+        <p>Algunas Estructuras de las Eras II y III tienen, en su zona de coste de construcción, un símbolo blanco unido a una Estructura de una Era anterior. Si posees la Estructura con ese símbolo en tu ciudad, puedes construir la nueva Estructura sin coste.</p>
+        <p class="ejemplo">Ejemplo: Antoine ha construido Baths. Durante la Era II puede construir Aqueduct sin coste, ya que el símbolo está en Baths. Bruno ha construido Palisade: durante la Era III podrá construir Fortifications sin coste.</p>
+        <figure class="fig"><img class="zoom" src="assets/fig/p09-cadena.webp" alt="Cadenas: Baths a Aqueduct, Palisade a Fortifications" width="300" height="402" loading="lazy" style="max-width:200px"></figure>
+      </div>
+    </details>
+
+    <details class="sec" id="m-turno" data-t="Jugando una partida: turno de juego">
+      <summary><span class="num">6</span>Jugando una partida</summary>
+      <div class="sec-body">
+        <p>La partida comienza en la Era I, continúa en la Era II y termina en la Era III. En caso de una victoria por supremacía (militar o científica) la partida termina inmediatamente.</p>
+        <h4>Preparar las cartas</h4>
+        <p>Al principio de cada Era baraja el mazo correspondiente y coloca las 20 cartas tal y como muestra la figura de la Era (mira la pestaña <b>Eras</b>). Ten cuidado: algunas cartas se colocan boca arriba y otras boca abajo.</p>
+        <figure class="fig"><img class="zoom" src="assets/fig/p10-eras.webp" alt="Las tres figuras de Era" width="823" height="262" loading="lazy" style="max-width:420px"></figure>
+        <p><a href="#eras" data-ir="eras" style="color:var(--gold-l);font-weight:700">→ Ver la colocación de cada Era</a></p>
+        <h4>Turno de juego</h4>
+        <p>Los jugadores juegan por turnos. El jugador inicial comienza la Era I. En tu turno, debes escoger una carta de la figura que esté «accesible» y jugarla. Una carta accesible es aquella que no está parcialmente cubierta por otras cartas.</p>
+        <p class="ejemplo">Ejemplo: Baths, Stone Pit, Lumber Yard y Scriptorium están accesibles. El resto de las cartas no están accesibles por el momento.</p>
+        <figure class="fig"><img class="zoom" src="assets/fig/p10-accesibles.webp" alt="Cartas accesibles" width="348" height="235" loading="lazy" style="max-width:240px"></figure>
+        <p>Puedes jugar la carta que has escogido de tres formas distintas:</p>
+        <ol><li>Construir la Estructura.</li><li>Descartar la carta para conseguir monedas.</li><li>Construir una Maravilla.</li></ol>
+        <p>Después de jugar tu carta, debes dar la vuelta a cualquier carta que estuviera escondida y que ahora sea accesible.</p>
+        <div class="nota"><b>Nota:</b>
+          <ul>
+            <li>Algunas Maravillas te permiten volver a jugar. Tu nuevo turno comienza después de haber dado la vuelta a cualquier carta que haya quedado accesible.</li>
+            <li>Si un jugador tiene algún efecto que le permita jugar otro turno al final de una Era (cuando no quedan cartas en la figura), el efecto se pierde.</li>
+          </ul>
+        </div>
+        <h4>1. Construir una Estructura</h4>
+        <p>Pagas el coste de la Estructura y la colocas delante de ti. Ahora la Estructura pertenece a tu ciudad. Según vaya avanzando la partida, ordena tus Estructuras por colores para facilitar la lectura de tu ciudad.</p>
+        <figure class="fig"><img class="zoom" src="assets/fig/p10-colores.webp" alt="Ciudad ordenada por colores" width="629" height="303" loading="lazy" style="max-width:340px"></figure>
+        <h4>2. Descartar para conseguir monedas</h4>
+        <p>Descartas la carta y coges del banco 2 monedas + 1 moneda por cada carta amarilla que tenga tu ciudad. El dinero se añade al tesoro de tu ciudad. Las cartas descartadas se colocan boca abajo al lado del tablero. Los jugadores pueden consultar el mazo de descartes en cualquier momento.</p>
+        <p class="ejemplo">Ejemplo: Bruno descarta Aqueduct. Consigue 4 monedas ya que tiene Tavern y Clay Reserve.</p>
+        <figure class="fig"><img class="zoom" src="assets/fig/p10-descarte.webp" alt="Descartar una carta: monedas" width="731" height="334" loading="lazy" style="max-width:360px"></figure>
+        <h4>3. Construir una Maravilla</h4>
+        <p>Pagas el coste de la Maravilla (no el de la carta de Era) y colocas tu carta de Era boca abajo de forma que quede parcialmente cubierta por la Maravilla que has construido. La carta que has usado no tiene efecto, simplemente indica que has construido la Maravilla.</p>
+        <p class="ejemplo">Ejemplo: Antoine escoge una carta accesible para construir The Colossus, que cuesta 3 Arcillas y 1 Cristal. Después de pagar el coste de The Colossus (no el de la carta), coloca, boca abajo, la carta debajo de The Colossus y mueve el medidor de Conflicto 2 casillas.</p>
+        <figure class="fig"><img class="zoom" src="assets/fig/p11-colossus.webp" alt="The Colossus con la carta de Era debajo" width="599" height="340" loading="lazy" style="max-width:340px"></figure>
+        <p class="imp">7 Maravillas, ¡ni una más!</p>
+        <p>Durante la partida solo pueden construirse 7 Maravillas. Si un jugador construye la 7.ª Maravilla de la partida, la Maravilla restante que no ha sido construida se devuelve, inmediatamente, a la caja.</p>
+        <p class="ejemplo">Ejemplo: Antoine acaba de construir The Colossus. Ya se han construido 7 Maravillas en esta partida (4 Bruno, 3 Antoine) por lo que Antoine devuelve The Pyramids a la caja.</p>
+        <figure class="fig"><img class="zoom" src="assets/fig/p11-siete.webp" alt="Siete Maravillas construidas" width="626" height="436" loading="lazy" style="max-width:320px"></figure>
+      </div>
+    </details>
+
+    <details class="sec" id="m-finera" data-t="Fin de una Era">
+      <summary><span class="num">7</span>Fin de una Era</summary>
+      <div class="sec-body">
+        <p>Una Era termina cuando se han jugado las 20 cartas de la figura. Se preparan las cartas de la siguiente Era.</p>
+        <p>El jugador que tenga <b>menos poder militar</b> elige quién será el jugador inicial en la siguiente Era.</p>
+        <p>Un jugador tiene menos poder militar que el otro si el medidor de Conflicto está en su lado del tablero. Si el medidor de Conflicto está en el centro del tablero, el último jugador activo (es decir, el jugador que jugó la última carta de la Era anterior) será el jugador inicial de esta Era.</p>
+      </div>
+    </details>
+
+    <details class="sec" id="m-ejercito" data-t="El ejército: supremacía militar">
+      <summary><span class="num">8</span>El ejército</summary>
+      <div class="sec-body">
+        <p>Cada escudo que aparece en las Estructuras militares (<b class="c-rojo">cartas rojas</b>) o en las Maravillas permite a su propietario mover el medidor de Conflicto una casilla hacia la capital enemiga. Por lo tanto, es muy probable que el medidor se esté moviendo para ambos lados continuamente.</p>
+        <p>Cuando el medidor de Conflicto entra en una zona (delimitadas por líneas discontinuas), el jugador activo aplica el efecto de la ficha correspondiente y la devuelve a la caja.</p>
+        <p class="ejemplo">Ejemplo: Antoine construye Archery Range, una Estructura militar que tiene 2 Escudos. Mueve inmediatamente el medidor de Conflicto dos casillas hacia la capital enemiga. Al entrar en una zona nueva, resuelve la ficha militar. Bruno descarta 2 monedas. La ficha militar se devuelve a la caja.</p>
+        <figure class="fig"><img class="zoom" src="assets/fig/p12-ejercito-ciencia.webp" alt="Ejército y ciencia en el tablero" width="1660" height="783" loading="lazy"></figure>
+        <h4>Supremacía militar</h4>
+        <p>Si el medidor de Conflicto entra en la casilla capital de tu oponente, ganas inmediatamente a través de la supremacía militar.</p>
+      </div>
+    </details>
+
+    <details class="sec" id="m-ciencia" data-t="Ciencia y progreso: supremacía científica">
+      <summary><span class="num">9</span>Ciencia y progreso</summary>
+      <div class="sec-body">
+        <p>Hay 7 símbolos científicos distintos en el juego.</p>
+        <figure class="fig"><img class="zoom" src="assets/fig/p12-simbolos.webp" alt="Los 7 símbolos científicos" width="824" height="123" loading="lazy"></figure>
+        <p>Cada vez que consigues una pareja de símbolos iguales, puedes escoger inmediatamente una ficha de Progreso del tablero. Esta ficha permanecerá en tu ciudad hasta el final de la partida.</p>
+        <p class="nota">Los símbolos científicos aparecen en las Estructuras científicas (<b class="c-verde">cartas verdes</b>) y en una ficha de Progreso.</p>
+        <h4>Supremacía científica</h4>
+        <p>Si consigues reunir <b>6 símbolos científicos diferentes</b> ganas inmediatamente la partida.</p>
+        <p><a href="#simbolos" data-ir="simbolos" style="color:var(--gold-l);font-weight:700">→ Ver todas las fichas de Progreso</a></p>
+      </div>
+    </details>
+
+    <details class="sec" id="m-fin" data-t="Fin de la partida y victoria civil, puntos">
+      <summary><span class="num">10</span>Fin de la partida y victoria</summary>
+      <div class="sec-body">
+        <p>La partida termina inmediatamente si se produce una supremacía militar o una supremacía científica, o al final de la Era III.</p>
+        <h4>Victoria civil</h4>
+        <p>Si ningún jugador consigue ganar por supremacía antes de que acabe la Era III, el jugador que tenga más puntos será el ganador. Para determinar tus puntos, suma:</p>
+        <ul>
+          <li>Tus puntos de victoria militares (0, 2, 5 o 10 en función de la posición del medidor de Conflicto).</li>
+          <li>Los puntos de victoria de tus Estructuras (cartas azules, verdes, amarillas y moradas).</li>
+          <li>Los puntos de victoria de tus Maravillas.</li>
+          <li>Los puntos de victoria de tus Progresos.</li>
+          <li>El tesoro de tu ciudad: cada conjunto completo de 3 monedas otorga 1 punto.</li>
+        </ul>
+        <p>En caso de empate, el jugador que tenga más puntos de victoria por sus Estructuras civiles (cartas azules) gana la partida. Si el empate continúa, ambos jugadores comparten la victoria.</p>
+        <p><a href="#anotador" data-ir="anotador" style="color:var(--gold-l);font-weight:700">→ Ir al anotador de puntos</a></p>
+      </div>
+    </details>
+
+    <details class="sec" id="m-trad" data-t="Traducción de las cartas inglés español nombres">
+      <summary><span class="num">11</span>Traducción de las cartas</summary>
+      <div class="sec-body"><div class="tabla-ctn" id="trad"></div></div>
+    </details>
+
+    <details class="sec" id="m-lista" data-t="Lista de cartas con y sin cadenas">
+      <summary><span class="num">12</span>Lista de cartas</summary>
+      <div class="sec-body">
+        <p>Todas las cartas de cada Era, con su efecto y sus cadenas (reglamento, páginas 18 y 19). Toca la imagen para ampliarla.</p>
+        <figure class="fig"><img class="zoom" src="assets/fig/p18-lista.webp" alt="Lista de cartas sin cadenas (página 18)" width="1616" height="1616" loading="lazy"><figcaption>Página 18 · cartas sin cadenas</figcaption></figure>
+        <figure class="fig"><img class="zoom" src="assets/fig/p19-lista.webp" alt="Lista de cartas con cadenas (página 19)" width="1616" height="1616" loading="lazy"><figcaption>Página 19 · cartas con cadenas (construcción gratuita condicionada)</figcaption></figure>
+      </div>
+    </details>
+
+    <details class="sec" id="m-creditos" data-t="Créditos">
+      <summary><span class="num">13</span>Créditos</summary>
+      <div class="sec-body creditos">
+        <p><b>7 Wonders Duel</b> — Autores: Antoine Bauza y Bruno Cathala. Ilustraciones: Miguel Coimbra. Desarrollo: «Los Belgas del Sombrero» (Cédrick Caumont y Thomas Provoost). Traducción: Diego García.</p>
+        <p>7 Wonders Duel es un juego de Repos Production, publicado por Sombreros Production. © Sombreros Production 2015. Todos los derechos reservados. Los contenidos de este juego solo pueden usarse para el entretenimiento privado.</p>
+        <p>Esta app reproduce el reglamento oficial en español para consulta personal durante la partida. No es un producto oficial ni se distribuye.</p>
+      </div>
+    </details>
+  </section>
+</main>
+
+<div class="scorebar" id="scorebar">
+  <div class="scorebar-in">
+    <div class="sc s1" id="card-p1"><span class="sc-name" id="disp-p1-name">Jugador 1</span><span class="sc-num" id="disp-p1-score">0</span></div>
+    <button class="btn-win" type="button" id="btn-ganador" aria-label="Declarar ganador">🏆</button>
+    <div class="sc s2" id="card-p2"><span class="sc-name" id="disp-p2-name">Jugador 2</span><span class="sc-num" id="disp-p2-score">0</span></div>
   </div>
+</div>
 
-  <script>
-    // Name sync
-    const nameP1Input = document.getElementById('name-p1');
-    const nameP2Input = document.getElementById('name-p2');
-    const dispP1Name = document.getElementById('disp-p1-name');
-    const dispP2Name = document.getElementById('disp-p2-name');
+<nav class="tabbar" aria-label="Secciones">
+  <button class="tab activa" type="button" data-tab="anotador"><svg viewBox="0 0 24 24"><rect x="5" y="4.5" width="14" height="16.5" rx="2.2"/><path d="M9 4.5V3.8a.8.8 0 0 1 .8-.8h4.4a.8.8 0 0 1 .8.8v.7"/><path d="M8.7 13.5l2.3 2.3 4.3-4.6"/></svg>Anotador</button>
+  <button class="tab" type="button" data-tab="simbolos"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="5.5"/><path d="M12 6.6l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2L9.1 8.7l2-.3z"/><path d="M8.6 13.6L7 21l5-2.8 5 2.8-1.6-7.4"/></svg>Símbolos</button>
+  <button class="tab" type="button" data-tab="gremios"><svg viewBox="0 0 24 24"><path d="M3 9.2L12 4l9 5.2"/><path d="M5.5 10v8M9.8 10v8M14.2 10v8M18.5 10v8"/><path d="M3.5 20.5h17"/></svg>Gremios</button>
+  <button class="tab" type="button" data-tab="eras"><svg viewBox="0 0 24 24"><path d="M12 3.2l9 4.9-9 4.9-9-4.9z"/><path d="M3 12.2l9 4.9 9-4.9"/><path d="M3 16.4l9 4.9 9-4.9"/></svg>Eras</button>
+  <button class="tab" type="button" data-tab="manual"><svg viewBox="0 0 24 24"><path d="M12 6.8C10 5.2 7 4.7 3.8 5.2v13.1c3.2-.5 6.2 0 8.2 1.6 2-1.6 5-2.1 8.2-1.6V5.2C17 4.7 14 5.2 12 6.8z"/><path d="M12 6.8v13"/></svg>Manual</button>
+</nav>
 
-    function syncNames() {
-      const p1 = nameP1Input.value.trim() || 'Jugador A';
-      const p2 = nameP2Input.value.trim() || 'Jugador B';
-      dispP1Name.innerText = p1;
-      dispP2Name.innerText = p2;
-    }
+<!-- diálogos propios (nada de alert/confirm del navegador) -->
+<div class="overlay" id="dlg" role="dialog" aria-modal="true"><div class="dialogo" id="dlg-in"></div></div>
+<div class="overlay" id="lightbox" role="dialog" aria-modal="true">
+  <div class="lb-bar"><div class="g"><button type="button" id="lb-menos" aria-label="Alejar">−</button><button type="button" id="lb-mas" aria-label="Acercar">+</button></div><button type="button" id="lb-cerrar">Cerrar ✕</button></div>
+  <div class="lb-scroll" id="lb-scroll"><img id="lb-img" alt=""></div>
+</div>
+<div class="toast" id="toast"><span id="toast-txt"></span><button type="button" id="toast-btn">Actualizar</button></div>
+<canvas id="confeti"></canvas>
 
-    nameP1Input.addEventListener('input', syncNames);
-    nameP2Input.addEventListener('input', syncNames);
-    syncNames();
-
-    function stepVal(id, delta) {
-      const el = document.getElementById(id);
-      let val = parseInt(el.value) || 0;
-      val = Math.max(0, val + delta);
-      el.value = val;
-      calculateScores();
-    }
-
-    function getVal(id) {
-      return parseInt(document.getElementById(id).value) || 0;
-    }
-
-    function calculateScores() {
-      // P1 scores
-      const blue1 = getVal('blue-p1');
-      const green1 = getVal('green-p1');
-      const yellow1 = getVal('yellow-p1');
-      const purple1 = getVal('purple-p1');
-      const wonder1 = getVal('wonder-p1');
-      const teal1 = getVal('teal-p1');
-      const coins1 = getVal('coin-p1');
-      const coinPv1 = Math.floor(coins1 / 3);
-      const red1 = getVal('red-p1');
-      
-      document.getElementById('coin-pv-p1').innerText = `${coinPv1} PV (${coins1} 🪙)`;
-
-      const totalP1 = blue1 + green1 + yellow1 + purple1 + wonder1 + teal1 + coinPv1 + red1;
-      document.getElementById('disp-p1-score').innerText = totalP1;
-
-      // P2 scores
-      const blue2 = getVal('blue-p2');
-      const green2 = getVal('green-p2');
-      const yellow2 = getVal('yellow-p2');
-      const purple2 = getVal('purple-p2');
-      const wonder2 = getVal('wonder-p2');
-      const teal2 = getVal('teal-p2');
-      const coins2 = getVal('coin-p2');
-      const coinPv2 = Math.floor(coins2 / 3);
-      const red2 = getVal('red-p2');
-
-      document.getElementById('coin-pv-p2').innerText = `${coinPv2} PV (${coins2} 🪙)`;
-
-      const totalP2 = blue2 + green2 + yellow2 + purple2 + wonder2 + teal2 + coinPv2 + red2;
-      document.getElementById('disp-p2-score').innerText = totalP2;
-
-      // Highlight leader
-      const cardP1 = document.getElementById('card-p1');
-      const cardP2 = document.getElementById('card-p2');
-      cardP1.classList.remove('leading');
-      cardP2.classList.remove('leading');
-
-      if (totalP1 > totalP2) {
-        cardP1.classList.add('leading');
-      } else if (totalP2 > totalP1) {
-        cardP2.classList.add('leading');
-      }
-
-      return { totalP1, totalP2 };
-    }
-
-    function triggerDirectVictory(type) {
-      const p1 = nameP1Input.value.trim() || 'Jugador A';
-      const p2 = nameP2Input.value.trim() || 'Jugador B';
-
-      let choice = prompt(`¿Quién logró la ${type === 'militar' ? 'Victoria Militar ⚔️' : 'Victoria Científica 🧪'}?\n1: ${p1}\n2: ${p2}`, "1");
-      if (choice === "1") {
-        showWinnerModal(p1, `¡Victoria ${type === 'militar' ? 'Militar Inmediata ⚔️' : 'Científica Inmediata 🧪'}!`);
-      } else if (choice === "2") {
-        showWinnerModal(p2, `¡Victoria ${type === 'militar' ? 'Militar Inmediata ⚔️' : 'Científica Inmediata 🧪'}!`);
-      }
-    }
-
-    function finishGame() {
-      const { totalP1, totalP2 } = calculateScores();
-      const p1 = nameP1Input.value.trim() || 'Jugador A';
-      const p2 = nameP2Input.value.trim() || 'Jugador B';
-
-      let winner = '';
-      let sub = '';
-
-      if (totalP1 > totalP2) {
-        winner = p1;
-        sub = `¡Ganador por puntos civiles con ${totalP1} PV contra ${totalP2} PV!`;
-      } else if (totalP2 > totalP1) {
-        winner = p2;
-        sub = `¡Ganador por puntos civiles con ${totalP2} PV contra ${totalP1} PV!`;
-      } else {
-        // Tie-breaker: coins or blue cards
-        const blue1 = getVal('blue-p1');
-        const blue2 = getVal('blue-p2');
-        if (blue1 > blue2) {
-          winner = p1;
-          sub = `¡Empate en puntos (${totalP1} PV)! ${p1} gana por mayor cantidad de cartas azules (${blue1} vs ${blue2}).`;
-        } else if (blue2 > blue1) {
-          winner = p2;
-          sub = `¡Empate en puntos (${totalP2} PV)! ${p2} gana por mayor cantidad de cartas azules (${blue2} vs ${blue1}).`;
-        } else {
-          winner = "¡EMPATE TÁCITO!";
-          sub = `Ambos jugadores han igualado con ${totalP1} PV y mismas cartas civiles.`;
-        }
-      }
-
-      showWinnerModal(winner, sub);
-    }
-
-    function showWinnerModal(winnerName, reason) {
-      document.getElementById('winner-name-text').innerText = winnerName;
-      document.getElementById('winner-reason-text').innerText = reason;
-
-      const p1 = nameP1Input.value.trim() || 'Jugador A';
-      const p2 = nameP2Input.value.trim() || 'Jugador B';
-
-      document.getElementById('th-p1').innerText = p1;
-      document.getElementById('th-p2').innerText = p2;
-
-      const categories = [
-        { label: '🔵 Cartas Azules', id1: 'blue-p1', id2: 'blue-p2' },
-        { label: '🟢 Cartas Verdes', id1: 'green-p1', id2: 'green-p2' },
-        { label: '🟡 Cartas Amarillas', id1: 'yellow-p1', id2: 'yellow-p2' },
-        { label: '🟣 Cartas Moradas', id1: 'purple-p1', id2: 'purple-p2' },
-        { label: '🏛️ Maravillas', id1: 'wonder-p1', id2: 'wonder-p2' },
-        { label: '📜 Progreso', id1: 'teal-p1', id2: 'teal-p2' },
-        { label: '🪙 Tesorería', calc: (p) => Math.floor(getVal(`coin-${p}`) / 3) },
-        { label: '🛡️ Fuerza Militar', id1: 'red-p1', id2: 'red-p2' },
-      ];
-
-      let html = '';
-      let tot1 = 0;
-      let tot2 = 0;
-
-      categories.forEach(c => {
-        const v1 = c.calc ? c.calc('p1') : getVal(c.id1);
-        const v2 = c.calc ? c.calc('p2') : getVal(c.id2);
-        tot1 += v1;
-        tot2 += v2;
-
-        html += `
-          <tr>
-            <td style="text-align:left;">${c.label}</td>
-            <td style="font-weight:${v1 > v2 ? '700' : '400'}; color:${v1 > v2 ? '#60a5fa' : 'inherit'};">${v1}</td>
-            <td style="font-weight:${v2 > v1 ? '700' : '400'}; color:${v2 > v1 ? '#f87171' : 'inherit'};">${v2}</td>
-          </tr>
-        `;
-      });
-
-      html += `
-        <tr class="total-row">
-          <td style="text-align:left;">TOTAL FINAL</td>
-          <td>${tot1}</td>
-          <td>${tot2}</td>
-        </tr>
-      `;
-
-      document.getElementById('breakdown-body').innerHTML = html;
-      document.getElementById('result-modal').classList.add('active');
-
-      launchConfetti();
-    }
-
-    function closeModal() {
-      document.getElementById('result-modal').classList.remove('active');
-    }
-
-    function resetGame() {
-      closeModal();
-      document.querySelectorAll('.val-input').forEach(i => i.value = 0);
-      calculateScores();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    // CONFETTI EFFECT
-    function launchConfetti() {
-      const canvas = document.getElementById('confetti-canvas');
-      const ctx = canvas.getContext('2d');
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-
-      const particles = [];
-      const colors = ['#f59e0b', '#fbbf24', '#3b82f6', '#10b981', '#ef4444', '#8b5cf6'];
-
-      for (let i = 0; i < 80; i++) {
-        particles.push({
-          x: Math.random() * canvas.width,
-          y: Math.random() * canvas.height - canvas.height,
-          vx: (Math.random() - 0.5) * 4,
-          vy: Math.random() * 4 + 2,
-          size: Math.random() * 8 + 4,
-          color: colors[Math.floor(Math.random() * colors.length)],
-          rotation: Math.random() * 360,
-          rSpeed: (Math.random() - 0.5) * 10
-        });
-      }
-
-      let frame = 0;
-      function render() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        particles.forEach(p => {
-          p.x += p.vx;
-          p.y += p.vy;
-          p.rotation += p.rSpeed;
-
-          ctx.save();
-          ctx.translate(p.x, p.y);
-          ctx.rotate((p.rotation * Math.PI) / 180);
-          ctx.fillStyle = p.color;
-          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
-          ctx.restore();
-        });
-
-        frame++;
-        if (frame < 150) {
-          requestAnimationFrame(render);
-        } else {
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-        }
-      }
-
-      render();
-    }
-  </script>
+<script src="data.js"></script>
+<script src="app.js"></script>
 </body>
 </html>

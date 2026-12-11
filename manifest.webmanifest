@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "7 Wonders Duel · Anotador y Manual",
+  "short_name": "7 Wonders",
+  "description": "Anotador de puntos y reglamento oficial de 7 Wonders Duel, para usar en el celular sin internet.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0f1319",
+  "theme_color": "#0f1319",
+  "categories": ["games", "utilities"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
